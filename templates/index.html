@@ -1,0 +1,888 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Crop Protection System</title>
+
+    <style>
+
+        .navbar {
+    background: #176b36;
+    padding: 18px 30px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.nav-logo {
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.nav-links {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.nav-links a:hover {
+    color: #c8f7d2;
+}
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f7f1;
+            color: #243b2a;
+        }
+
+        header {
+            background: #176b3a;
+            color: white;
+            padding: 30px 15px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+        }
+
+        header p {
+            line-height: 1.5;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: 30px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            color: #176b3a;
+            margin-top: 0;
+        }
+
+        h3 {
+            color: #176b3a;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 8px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #b8cbbd;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            background: #198754;
+            color: white;
+            padding: 13px 20px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 18px;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #126b40;
+        }
+
+        button:disabled {
+            background: #8ca99a;
+            cursor: not-allowed;
+        }
+
+        .preview,
+        .gradcam {
+            max-width: 100%;
+            max-height: 300px;
+            display: none;
+            margin: 20px auto;
+            border-radius: 10px;
+        }
+        .welcome-user {
+    color: white;
+    font-weight: bold;
+    margin-left: 10px;
+}
+
+.logout-btn {
+    background: #d32f2f;
+    color: white !important;
+    padding: 9px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.logout-btn:hover {
+    background: #b71c1c;
+}
+
+        .result {
+            display: none;
+            background: #eaf7ed;
+            padding: 20px;
+            border-radius: 9px;
+            margin-top: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .result p {
+            line-height: 1.6;
+        }
+
+        .risk-score {
+            font-size: 28px;
+            font-weight: bold;
+            color: #176b3a;
+        }
+
+        .error {
+            color: #c62828;
+            margin-top: 15px;
+        }
+
+        .note {
+            color: #586b5d;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        ul {
+            line-height: 1.9;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #52665a;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 94%;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            header h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+   <nav class="navbar">
+    <div class="nav-logo">🌿 Smart Crop Protection</div>
+
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/history-page">Prediction History</a>
+        <a href="/analytics">Analytics</a>
+
+        <span class="welcome-user">
+            Welcome, {{ user_name }}
+        </span>
+
+        <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+</nav>
+
+    <header>
+
+        <h1>🌱 Smart Crop Protection System</h1>
+
+        <p>
+            Early Detection and Management of Crop Diseases
+            and Pest Infestations Using AI
+        </p>
+
+    </header>
+
+
+    <div class="container">
+
+
+        <!-- ================================= -->
+        <!-- DISEASE AND PEST DETECTION -->
+        <!-- ================================= -->
+
+        <section class="card">
+
+            <h2>🌿 AI Crop Detection</h2>
+
+            <p>
+                Upload a crop leaf image to identify a possible
+                disease or pest using the trained CNN models.
+            </p>
+
+            <label for="modelType">
+                Select Detection Type
+            </label>
+
+            <select id="modelType">
+
+                <option value="disease">
+                    Disease Detection
+                </option>
+
+                <option value="pest">
+                    Pest Detection
+                </option>
+
+            </select>
+
+
+            <label for="imageInput">
+                Upload Crop Image
+            </label>
+
+            <input
+                type="file"
+                id="imageInput"
+                accept="image/*"
+            >
+
+
+            <img
+                id="preview"
+                class="preview"
+                alt="Uploaded crop preview"
+            >
+
+
+            <button
+                id="predictButton"
+                onclick="predictImage()"
+            >
+                Analyze Image
+            </button>
+
+
+            <p
+                id="predictionError"
+                class="error"
+            ></p>
+
+
+            <!-- PREDICTION RESULT -->
+
+            <div
+                id="predictionResult"
+                class="result"
+            >
+
+                <h3>🔍 Prediction Result</h3>
+
+
+                <p>
+                    <strong>Detection Type:</strong>
+                    <span id="detectionType"></span>
+                </p>
+
+
+                <p>
+                    <strong>Possible Result:</strong>
+                    <span id="prediction"></span>
+                </p>
+
+
+                <p>
+                    <strong>Model Confidence:</strong>
+                    <span id="confidence"></span>
+                </p>
+
+
+                <!-- GRAD CAM -->
+
+                <h3>🧠 AI Explainability - Grad-CAM</h3>
+
+                <p>
+                    Highlighted regions indicate image areas
+                    that influenced the model prediction.
+                </p>
+
+                <img
+                    id="gradcamImage"
+                    class="gradcam"
+                    alt="Grad-CAM visualization"
+                >
+
+
+                <!-- MANAGEMENT RECOMMENDATIONS -->
+
+                <h3>🌱 Management Recommendations</h3>
+
+                <ul id="recommendations"></ul>
+
+
+                <p
+                    class="note"
+                    id="predictionMessage"
+                ></p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ================================= -->
+        <!-- ENVIRONMENTAL RISK ASSESSMENT -->
+        <!-- ================================= -->
+
+        <section class="card">
+
+            <h2>🌦️ Environmental Risk Assessment</h2>
+
+            <p>
+                Enter environmental conditions to calculate
+                a preliminary environmental risk indicator.
+            </p>
+
+
+            <label for="temperature">
+                Temperature (°C)
+            </label>
+
+            <input
+                type="number"
+                id="temperature"
+                placeholder="Example: 28"
+                step="any"
+            >
+
+
+            <label for="humidity">
+                Humidity (%)
+            </label>
+
+            <input
+                type="number"
+                id="humidity"
+                placeholder="Example: 90"
+                min="0"
+                max="100"
+                step="any"
+            >
+
+
+            <label for="rainfall">
+                Rainfall (mm)
+            </label>
+
+            <input
+                type="number"
+                id="rainfall"
+                placeholder="Example: 15"
+                min="0"
+                step="any"
+            >
+
+
+            <button
+                id="riskButton"
+                onclick="calculateRisk()"
+            >
+                Calculate Environmental Risk
+            </button>
+
+
+            <p
+                id="riskError"
+                class="error"
+            ></p>
+
+
+            <!-- RISK RESULT -->
+
+            <div
+                id="riskResult"
+                class="result"
+            >
+
+                <h3>📊 Environmental Risk Result</h3>
+
+
+                <p>
+                    <strong>Temperature:</strong>
+                    <span id="resultTemperature"></span> °C
+                </p>
+
+                <p>
+                    <strong>Humidity:</strong>
+                    <span id="resultHumidity"></span> %
+                </p>
+
+                <p>
+                    <strong>Rainfall:</strong>
+                    <span id="resultRainfall"></span> mm
+                </p>
+
+
+                <p>
+                    <strong>Risk Score:</strong>
+                </p>
+
+                <p
+                    class="risk-score"
+                    id="riskScore"
+                ></p>
+
+
+                <p>
+                    <strong>Risk Level:</strong>
+                    <span id="riskLevel"></span>
+                </p>
+
+
+                <h3>Assessment Reasons</h3>
+
+                <ul id="riskReasons"></ul>
+
+
+                <p class="note">
+                    This is a preliminary rule-based environmental
+                    indicator. It is not a confirmed disease prediction
+                    or a substitute for agricultural expert advice.
+                </p>
+
+            </div>
+
+        </section>
+
+
+    </div>
+
+
+    <footer>
+
+        <p>
+            Smart Crop Protection System
+        </p>
+
+        <p>
+            AI and Machine Learning Based Project
+        </p>
+
+    </footer>
+
+
+
+    <!-- ================================= -->
+    <!-- JAVASCRIPT -->
+    <!-- ================================= -->
+
+    <script>
+
+
+        // =================================
+        // IMAGE PREVIEW
+        // =================================
+
+        const imageInput =
+            document.getElementById("imageInput");
+
+        imageInput.addEventListener("change", function () {
+
+            const file = this.files[0];
+
+            const preview =
+                document.getElementById("preview");
+
+            document.getElementById(
+                "predictionResult"
+            ).style.display = "none";
+
+            document.getElementById(
+                "predictionError"
+            ).textContent = "";
+
+            if (file) {
+
+                if (!file.type.startsWith("image/")) {
+
+                    document.getElementById(
+                        "predictionError"
+                    ).textContent = "Please select a valid image.";
+
+                    this.value = "";
+                    preview.style.display = "none";
+
+                    return;
+                }
+
+                preview.src = URL.createObjectURL(file);
+
+                preview.style.display = "block";
+
+            } else {
+
+                preview.style.display = "none";
+
+            }
+
+        });
+
+
+
+        // =================================
+        // DISEASE AND PEST PREDICTION
+        // =================================
+
+        async function predictImage() {
+
+            const file = imageInput.files[0];
+
+            const modelType =
+                document.getElementById("modelType").value;
+
+            const button =
+                document.getElementById("predictButton");
+
+            const error =
+                document.getElementById("predictionError");
+
+            const result =
+                document.getElementById("predictionResult");
+
+            error.textContent = "";
+
+            result.style.display = "none";
+
+
+            if (!file) {
+
+                error.textContent =
+                    "Please upload a crop image.";
+
+                return;
+
+            }
+
+
+            button.disabled = true;
+
+            button.textContent = "Analyzing...";
+
+
+            try {
+
+                const formData = new FormData();
+
+                formData.append("image", file);
+
+                formData.append("model_type", modelType);
+
+
+                const response = await fetch("/predict", {
+
+                    method: "POST",
+
+                    body: formData
+
+                });
+
+
+                const data = await response.json();
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.error || "Prediction failed."
+                    );
+
+                }
+
+
+                // Display prediction
+
+                document.getElementById(
+                    "detectionType"
+                ).textContent =
+                    modelType === "disease"
+                        ? "Disease Detection"
+                        : "Pest Detection";
+
+
+                document.getElementById(
+                    "prediction"
+                ).textContent = data.prediction;
+
+
+                document.getElementById(
+                    "confidence"
+                ).textContent =
+                    data.confidence + "%";
+
+
+                // Display Grad-CAM
+
+                const gradcamImage =
+                    document.getElementById("gradcamImage");
+
+                gradcamImage.src =
+                    data.gradcam_image + "?t=" + Date.now();
+
+                gradcamImage.style.display = "block";
+
+
+                // Display management recommendations
+
+                const recommendationsList =
+                    document.getElementById("recommendations");
+
+                recommendationsList.innerHTML = "";
+
+
+                if (Array.isArray(data.recommendations)) {
+
+                    data.recommendations.forEach(function (item) {
+
+                        const li = document.createElement("li");
+
+                        li.textContent = item;
+
+                        recommendationsList.appendChild(li);
+
+                    });
+
+                } else {
+
+                    const li = document.createElement("li");
+
+                    li.textContent =
+                        "No specific recommendation is available.";
+
+                    recommendationsList.appendChild(li);
+
+                }
+
+
+                document.getElementById(
+                    "predictionMessage"
+                ).textContent =
+                    "AI-generated result. Model confidence does not guarantee a real-world diagnosis. Please verify findings with an agricultural expert.";
+
+
+                result.style.display = "block";
+
+
+            } catch (err) {
+
+                error.textContent = err.message;
+
+            } finally {
+
+                button.disabled = false;
+
+                button.textContent = "Analyze Image";
+
+            }
+
+        }
+
+
+
+        // =================================
+        // ENVIRONMENTAL RISK ASSESSMENT
+        // =================================
+
+        async function calculateRisk() {
+
+            const temperature =
+                document.getElementById("temperature").value;
+
+            const humidity =
+                document.getElementById("humidity").value;
+
+            const rainfall =
+                document.getElementById("rainfall").value;
+
+
+            const button =
+                document.getElementById("riskButton");
+
+            const error =
+                document.getElementById("riskError");
+
+            const result =
+                document.getElementById("riskResult");
+
+
+            error.textContent = "";
+
+            result.style.display = "none";
+
+
+            if (
+                temperature === "" ||
+                humidity === "" ||
+                rainfall === ""
+            ) {
+
+                error.textContent =
+                    "Please enter all environmental values.";
+
+                return;
+
+            }
+
+
+            button.disabled = true;
+
+            button.textContent = "Calculating...";
+
+
+            try {
+
+                const response = await fetch("/assess-risk", {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type": "application/json"
+
+                    },
+
+                    body: JSON.stringify({
+
+                        temperature: Number(temperature),
+
+                        humidity: Number(humidity),
+
+                        rainfall: Number(rainfall)
+
+                    })
+
+                });
+
+
+                const data = await response.json();
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.error || "Risk calculation failed."
+                    );
+
+                }
+
+
+                // Display environmental values
+
+                document.getElementById(
+                    "resultTemperature"
+                ).textContent = data.temperature;
+
+
+                document.getElementById(
+                    "resultHumidity"
+                ).textContent = data.humidity;
+
+
+                document.getElementById(
+                    "resultRainfall"
+                ).textContent = data.rainfall;
+
+
+                // Display risk score
+
+                document.getElementById(
+                    "riskScore"
+                ).textContent =
+                    data.risk_score + "%";
+
+
+                // Display risk level
+
+                document.getElementById(
+                    "riskLevel"
+                ).textContent = data.risk_level;
+
+
+                // Display reasons
+
+                const reasons =
+                    document.getElementById("riskReasons");
+
+                reasons.innerHTML = "";
+
+
+                data.reasons.forEach(function (reason) {
+
+                    const li = document.createElement("li");
+
+                    li.textContent = reason;
+
+                    reasons.appendChild(li);
+
+                });
+
+
+                result.style.display = "block";
+
+
+            } catch (err) {
+
+                error.textContent = err.message;
+
+            } finally {
+
+                button.disabled = false;
+
+                button.textContent =
+                    "Calculate Environmental Risk";
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>

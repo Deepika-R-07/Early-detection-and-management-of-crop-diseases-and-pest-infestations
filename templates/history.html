@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction History | Smart Crop Protection</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f8f2;
+            padding: 30px;
+            color: #23432b;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header {
+            background: #176b36;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        header h1 {
+            margin-bottom: 8px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: #198754;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #126c40;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e5eee7;
+        }
+
+        th {
+            background: #e5f3e8;
+            color: #176b36;
+        }
+
+        tr:hover {
+            background: #f7fbf7;
+        }
+
+        .message {
+            padding: 20px;
+            text-align: center;
+            color: #56705c;
+        }
+
+        .confidence {
+            font-weight: bold;
+            color: #198754;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #176b36;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            header {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <header>
+            <h1>🌿 Prediction History</h1>
+            <p>View your previous crop disease and pest detection results.</p>
+        </header>
+
+        <div class="top-bar">
+            <h2>Detection Records</h2>
+            <button onclick="loadHistory()">↻ Refresh History</button>
+        </div>
+
+        <div class="table-container">
+            <div id="message" class="message">Loading history...</div>
+
+            <table id="historyTable" style="display:none;">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Image Name</th>
+                        <th>Detection Type</th>
+                        <th>Prediction</th>
+                        <th>Confidence</th>
+                        <th>Date & Time</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyBody"></tbody>
+            </table>
+        </div>
+
+        <a href="/" class="back-link">← Back to Home</a>
+
+    </div>
+
+    <script>
+        async function loadHistory() {
+            const message = document.getElementById("message");
+            const table = document.getElementById("historyTable");
+            const body = document.getElementById("historyBody");
+
+            message.textContent = "Loading history...";
+            table.style.display = "none";
+            body.replaceChildren();
+
+            try {
+                const response = await fetch("/history");
+
+                if (!response.ok) {
+                    throw new Error("Unable to load history.");
+                }
+
+                const records = await response.json();
+
+                if (records.length === 0) {
+                    message.textContent = "No prediction history available yet.";
+                    return;
+                }
+
+                records.forEach(record => {
+                    const row = document.createElement("tr");
+
+                    const values = [
+                        record.id,
+                        record.image_name,
+                        record.detection_type,
+                        record.prediction,
+                        record.confidence + "%",
+                        record.created_at
+                    ];
+
+                    values.forEach((value, index) => {
+                        const cell = document.createElement("td");
+                        cell.textContent = value ?? "-";
+
+                        if (index === 4) {
+                            cell.className = "confidence";
+                        }
+
+                        row.appendChild(cell);
+                    });
+
+                    body.appendChild(row);
+                });
+
+                message.textContent = "";
+                table.style.display = "table";
+
+            } catch (error) {
+                message.textContent = error.message;
+            }
+        }
+
+        loadHistory();
+    </script>
+</body>
+</html>
