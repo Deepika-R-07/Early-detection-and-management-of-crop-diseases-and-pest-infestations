@@ -1,0 +1,16 @@
+
+.venv/
+__pycache__/
+*.pyc
+
+.env
+
+crop_history.db
+
+uploads/*
+static/results/*
+
+dataset/raw/
+dataset/processed/
+
+.vscode/
